@@ -97,11 +97,11 @@ export const ProxyPanel: React.FC = () => {
       </div>
 
       {/* 当前状态 */}
-      <div className="px-1 text-[10px] text-gray-500 flex items-center gap-1">
+      <div className="px-1 text-micro text-gray-500 flex items-center gap-1">
         {t('popup.proxy.currentMode')}
         <Tag color={globalSettings.mode === 'direct' ? 'default' :
           globalSettings.mode === 'fixed_servers' ? 'processing' : 'warning'}
-          className="text-[10px]">
+          className="text-micro">
           {activeModeLabel}
         </Tag>
         {globalSettings.mode === 'fixed_servers' && globalSettings.activeProfileId && (
@@ -119,14 +119,14 @@ export const ProxyPanel: React.FC = () => {
         ) : (
           profiles.map(p => (
             <div key={p.id}
-              className={`flex items-center justify-between p-2 rounded border text-xs
+              className={`flex items-center justify-between p-2 rounded border text-body
                 ${isActive(p.id) ? 'border-blue-400 bg-blue-50' : 'border-gray-200 hover:border-gray-300'}`}
             >
               <div className="flex items-center gap-2 flex-1 min-w-0">
                 <div className="w-2 h-2 rounded-full flex-shrink-0"
                   style={{ backgroundColor: p.color }} />
                 <span className="font-medium truncate">{p.name}</span>
-                <Tag color={schemeColor[p.server.scheme]} className="text-[10px]">
+                <Tag color={schemeColor[p.server.scheme]} className="text-micro">
                   {p.server.scheme.toUpperCase()}
                 </Tag>
                 <span className="text-gray-400 truncate">

@@ -72,7 +72,7 @@ export const TextInjectTab: React.FC<Props> = ({
       </div>
 
       {partialMode && (
-        <div className="px-2 text-xs leading-5 text-orange-500">
+        <div className="px-2 text-muted leading-5 text-orange-500">
           {t('popup.inject.text.partialModeNotice')}
         </div>
       )}
@@ -93,7 +93,7 @@ export const TextInjectTab: React.FC<Props> = ({
       </div>
 
       {/* 提示说明 */}
-      <div className="px-1 text-xs leading-5 text-gray-400">
+      <div className="px-1 text-muted leading-5 text-gray-400">
         <p>• <strong>{t('popup.inject.text.help.batchFillTitle')}</strong>：{t('popup.inject.text.help.batchFillDescription')}</p>
         <p>• <strong>{t('popup.inject.text.help.partialFillTitle')}</strong>：{t('popup.inject.text.help.partialFillDescription')}</p>
         <p>• {t('popup.inject.text.help.supportedElements')}</p>

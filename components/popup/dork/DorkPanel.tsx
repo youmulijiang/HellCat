@@ -149,7 +149,7 @@ export const DorkPanel: React.FC = () => {
                 <span className="w-[44px] flex-shrink-0" />
               )}
               {/* 标签 */}
-              <span className="text-xs text-gray-500 w-20 text-right flex-shrink-0 truncate" title={`${op.keyword}:`}>
+              <span className="text-muted text-gray-500 w-20 text-right flex-shrink-0 truncate" title={`${op.keyword}:`}>
                 {t(op.labelKey)}
               </span>
               {/* 输入框 */}
@@ -167,7 +167,7 @@ export const DorkPanel: React.FC = () => {
         {/* 自由文本 */}
         <div className="flex items-center gap-1.5 pt-1 border-t border-gray-100">
           <span className="w-[44px] flex-shrink-0" />
-          <span className="text-xs text-gray-500 w-20 text-right flex-shrink-0">{t('popup.dork.labels.freeText')}</span>
+          <span className="text-muted text-gray-500 w-20 text-right flex-shrink-0">{t('popup.dork.labels.freeText')}</span>
           <Input
             size="small"
             placeholder={t('popup.dork.placeholders.freeText')}
@@ -181,21 +181,21 @@ export const DorkPanel: React.FC = () => {
       {/* 底部预览 */}
       <div className="px-3 py-2 border-t border-gray-100 bg-gray-50/50">
         <div className="flex items-center justify-between mb-0.5">
-          <span className="text-[10px] text-gray-400">{t('popup.dork.labels.generatedQuery')}</span>
+          <span className="text-micro text-gray-400">{t('popup.dork.labels.generatedQuery')}</span>
           {query && (
             <Button
               type="link"
               size="small"
               icon={<SearchOutlined />}
               onClick={handleSearch}
-              className="text-[10px] p-0 h-auto leading-none"
+              className="text-micro p-0 h-auto leading-none"
             >
               {t('common.actions.search')}
             </Button>
           )}
         </div>
         <div
-          className={`text-xs font-mono bg-white border border-gray-200 rounded px-2 py-1 min-h-[28px] break-all text-gray-700 ${query ? 'cursor-pointer hover:border-blue-400 hover:bg-blue-50/30 transition-colors select-all' : ''}`}
+          className={`text-body font-mono bg-white border border-gray-200 rounded px-2 py-1 min-h-[28px] break-all text-gray-700 ${query ? 'cursor-pointer hover:border-blue-400 hover:bg-blue-50/30 transition-colors select-all' : ''}`}
           onClick={query ? handleSearch : undefined}
           title={query ? t('popup.dork.tooltips.clickToSearch') : undefined}
         >

@@ -125,7 +125,7 @@ export const InfoCollectPanel: React.FC = () => {
             {items.map((item, idx) => (
               <div
                 key={idx}
-                className="flex items-center justify-between group px-1 py-0.5 hover:bg-gray-50 rounded text-xs"
+                className="flex items-center justify-between group px-1 py-0.5 hover:bg-gray-50 rounded text-body"
               >
                 <Tooltip title={t('popup.infoCollect.tooltips.source', { source: item.source })} placement="topLeft">
                   <span className="truncate flex-1 mr-2 cursor-default">{item.value}</span>

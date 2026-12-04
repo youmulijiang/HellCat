@@ -273,6 +273,8 @@ export interface AppTranslationSchema {
         copyAll: string;
         exportJson: string;
         importFromClipboard: string;
+        importFromHeaders: string;
+        importJsonFromClipboard: string;
         deleteAll: string;
         copyValue: string;
       };
@@ -281,7 +283,18 @@ export interface AppTranslationSchema {
         exportedToClipboard: string;
         importSuccess: string;
         importFailed: string;
+        importedCount: string;
         deletedAll: string;
+      };
+      importModal: {
+        title: string;
+        description: string;
+        placeholder: string;
+        parsedCount: string;
+        noCookies: string;
+        domainOverride: string;
+        overwrite: string;
+        importButton: string;
       };
       modal: {
         addTitle: string;

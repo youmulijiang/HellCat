@@ -207,6 +207,12 @@ export function filterCompany(match: string, url: string, writer: ScanResultsWri
   return writer.add('companies', match, url);
 }
 
+/** Windows 本地路径过滤器（SnowEyes WINDOWS_PATH） */
+export function filterWindowsPath(match: string, url: string, writer: ScanResultsWriter): boolean {
+  const value = match.replace(/^["']|["']$/g, '');
+  return writer.add('windowsPaths', value, url);
+}
+
 /** Cookie / 会话凭证过滤器 */
 export function filterCookie(match: string, url: string, writer: ScanResultsWriter): boolean {
   const valueMatch = match.replace(/\s+/g, '').split(/[:=]/);

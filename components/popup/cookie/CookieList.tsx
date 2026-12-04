@@ -42,14 +42,14 @@ export const CookieList: React.FC<CookieListProps> = ({
         >
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5">
-              <span className="text-xs font-medium text-gray-800 truncate max-w-[120px]">
+              <span className="text-body font-medium text-gray-800 truncate max-w-[120px]">
                 {cookie.name}
               </span>
-              {cookie.secure && <Tag color="green" className="text-[10px] leading-tight px-1 py-0 m-0">S</Tag>}
-              {cookie.httpOnly && <Tag color="orange" className="text-[10px] leading-tight px-1 py-0 m-0">H</Tag>}
+              {cookie.secure && <Tag color="green" className="text-micro leading-tight px-1 py-0 m-0">S</Tag>}
+              {cookie.httpOnly && <Tag color="orange" className="text-micro leading-tight px-1 py-0 m-0">H</Tag>}
             </div>
             <Tooltip title={cookie.value} placement="topLeft" mouseEnterDelay={0.5}>
-              <div className="text-[11px] text-gray-400 truncate max-w-[200px] mt-0.5">
+              <div className="text-muted text-gray-500 truncate max-w-[200px] mt-0.5">
                 {cookie.value}
               </div>
             </Tooltip>

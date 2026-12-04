@@ -14,7 +14,7 @@ export const NotePanel: React.FC = () => {
     {
       key: 'notes',
       label: (
-        <span className="flex items-center gap-1 text-xs">
+        <span className="flex items-center gap-1 text-muted">
           <FileTextOutlined /> {t('popup.note.tabs.notes')}
         </span>
       ),
@@ -23,7 +23,7 @@ export const NotePanel: React.FC = () => {
     {
       key: 'todo',
       label: (
-        <span className="flex items-center gap-1 text-xs">
+        <span className="flex items-center gap-1 text-muted">
           <CheckSquareOutlined /> {t('popup.note.tabs.todo')}
         </span>
       ),

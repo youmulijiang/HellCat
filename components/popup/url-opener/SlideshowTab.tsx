@@ -173,7 +173,7 @@ export const SlideshowTab: React.FC = () => {
       <div className="rounded-lg border border-gray-200 bg-white p-2.5 shadow-sm">
         <div className="mb-2 flex items-center justify-between">
           <span className="text-sm font-medium text-gray-700">{t('popup.urlOpener.slideshow.queueTitle')}</span>
-          <span className="text-xs text-gray-400">{t('popup.urlOpener.slideshow.queueCount', { count: displayUrls.length })}</span>
+          <span className="text-muted text-gray-400">{t('popup.urlOpener.slideshow.queueCount', { count: displayUrls.length })}</span>
         </div>
 
         <div className="max-h-32 overflow-y-auto pr-1">
@@ -195,12 +195,12 @@ export const SlideshowTab: React.FC = () => {
                     className={`rounded-md border px-2 py-2 transition-colors ${itemClassName}`}
                   >
                     <div className="flex items-center gap-2 text-sm font-medium">
-                      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-white/80 px-1 text-xs">
+                      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-white/80 px-1 text-muted">
                         {index + 1}
                       </span>
                       <span className="truncate">{url}</span>
                       {isCurrent && (
-                        <span className="ml-auto shrink-0 rounded-full bg-white/90 px-2 py-0.5 text-xs">
+                        <span className="ml-auto shrink-0 rounded-full bg-white/90 px-2 py-0.5 text-muted">
                           {state.paused
                             ? t('popup.urlOpener.slideshow.queueBadge.paused')
                             : (state.completed
@@ -225,19 +225,19 @@ export const SlideshowTab: React.FC = () => {
         <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium text-gray-700">{t('popup.urlOpener.slideshow.progressTitle')}</span>
-            <span className="text-xs text-gray-400">
+            <span className="text-muted text-gray-400">
               {Math.min(state.currentIndex + 1, state.total)} / {state.total}
             </span>
           </div>
           <Progress percent={percent} size="small" showInfo={false} />
-          <div className="truncate text-xs leading-5 text-gray-500" title={state.currentUrl || displayUrls[state.currentIndex] || ''}>
+          <div className="truncate text-body leading-5 text-gray-500" title={state.currentUrl || displayUrls[state.currentIndex] || ''}>
             {t('popup.urlOpener.slideshow.currentUrl', { url: state.currentUrl || displayUrls[state.currentIndex] || '-' })}
           </div>
         </div>
       )}
 
       <div className="flex items-center justify-between">
-        <span className="text-xs text-gray-400">
+        <span className="text-muted text-gray-400">
           {t('popup.urlOpener.slideshow.countLabel', { count: hasSession ? state.total : lineCount })}
         </span>
         <div className="flex items-center gap-2">

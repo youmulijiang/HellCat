@@ -24,7 +24,7 @@ export const InjectPanel: React.FC = () => {
     {
       key: 'script',
       label: (
-        <span className="flex items-center gap-1 text-xs">
+        <span className="flex items-center gap-1 text-muted">
           <CodeOutlined /> {t('popup.inject.tabs.script')}
         </span>
       ),
@@ -43,7 +43,7 @@ export const InjectPanel: React.FC = () => {
     {
       key: 'text',
       label: (
-        <span className="flex items-center gap-1 text-xs">
+        <span className="flex items-center gap-1 text-muted">
           <FormOutlined /> {t('popup.inject.tabs.text')}
         </span>
       ),
@@ -58,7 +58,7 @@ export const InjectPanel: React.FC = () => {
     {
       key: 'variable',
       label: (
-        <span className="flex items-center gap-1 text-xs">
+        <span className="flex items-center gap-1 text-muted">
           <FunctionOutlined /> {t('popup.inject.tabs.variable')}
         </span>
       ),

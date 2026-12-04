@@ -239,7 +239,7 @@ export const ScreenshotTab: React.FC = () => {
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={t('popup.urlOpener.screenshot.placeholder')}
-          className="!h-full !resize-none text-xs font-mono"
+          className="!h-full !resize-none text-body font-mono"
           spellCheck={false}
           disabled={state.running}
         />
@@ -252,17 +252,17 @@ export const ScreenshotTab: React.FC = () => {
             <Tag color={state.running ? (state.stopping ? 'orange' : 'processing') : (state.completed ? 'success' : 'default')}>
               {statusTag}
             </Tag>
-            <span className="text-[10px] text-gray-400">
+            <span className="text-micro text-gray-400">
               {getProgressCurrent()} / {state.total}
             </span>
           </div>
           <Progress percent={percent} size="small" showInfo={false} />
-          <div className="flex items-center justify-between text-[10px] text-gray-500">
+          <div className="flex items-center justify-between text-micro text-gray-500">
             <span>{t('popup.urlOpener.screenshot.summary.successCount', { count: state.capturedCount })}</span>
             <span>{t('popup.urlOpener.screenshot.summary.failedCount', { count: state.failedCount })}</span>
           </div>
           {state.currentUrl && (
-            <div className="truncate text-[10px] text-gray-500" title={state.currentUrl}>
+            <div className="truncate text-micro text-gray-500" title={state.currentUrl}>
               {t('popup.urlOpener.screenshot.currentUrl', { url: state.currentUrl })}
             </div>
           )}
@@ -296,7 +296,7 @@ export const ScreenshotTab: React.FC = () => {
                     className="rounded border border-gray-200 object-cover shrink-0"
                     preview={{ mask: t('popup.urlOpener.screenshot.previewMask') }}
                   />
-                  <span className="text-[11px] text-gray-600 truncate flex-1" title={item.url}>
+                  <span className="text-body text-gray-600 truncate flex-1" title={item.url}>
                     {item.url}
                   </span>
                 </div>
@@ -308,7 +308,7 @@ export const ScreenshotTab: React.FC = () => {
 
       {/* 底部操作区 */}
       <div className="flex items-center justify-between">
-        <span className="text-[10px] text-gray-400">
+        <span className="text-micro text-gray-400">
           {results.length > 0
             ? t('popup.urlOpener.screenshot.imageCount', { count: results.length })
             : (state.total > 0

@@ -153,7 +153,7 @@ export const MultiOpenTab: React.FC = () => {
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={t('popup.urlOpener.multiOpen.placeholder')}
-          className="!h-full !resize-none text-xs font-mono"
+          className="!h-full !resize-none text-body font-mono"
           spellCheck={false}
         />
       </div>
@@ -165,15 +165,15 @@ export const MultiOpenTab: React.FC = () => {
             checked={ignoreDuplicates}
             onChange={(e) => setIgnoreDuplicates(e.target.checked)}
           >
-            <span className="text-[11px]">{t('popup.urlOpener.multiOpen.options.ignoreDuplicates')}</span>
+            <span className="text-body">{t('popup.urlOpener.multiOpen.options.ignoreDuplicates')}</span>
           </Checkbox>
           <Checkbox
             checked={randomOrder}
             onChange={(e) => setRandomOrder(e.target.checked)}
           >
-            <span className="text-[11px]">{t('popup.urlOpener.multiOpen.options.randomOrder')}</span>
+            <span className="text-body">{t('popup.urlOpener.multiOpen.options.randomOrder')}</span>
           </Checkbox>
-          <span className="text-[10px] text-gray-400">{t('popup.urlOpener.multiOpen.options.lineCount', { count: lineCount })}</span>
+          <span className="text-micro text-gray-400">{t('popup.urlOpener.multiOpen.options.lineCount', { count: lineCount })}</span>
         </div>
         <div className="flex items-center gap-1.5">
           <Select

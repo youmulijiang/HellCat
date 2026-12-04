@@ -93,14 +93,15 @@ export function useCookies() {
   const setCookieRaw = useCallback(async (cookie: Omit<CookieItem, 'key'>) => {
     const protocol = cookie.secure ? 'https' : 'http';
     const domain = cookie.domain.startsWith('.') ? cookie.domain.slice(1) : cookie.domain;
-    const url = `${protocol}://${domain}${cookie.path}`;
+    const path = cookie.path.startsWith('/') ? cookie.path : `/${cookie.path}`;
+    const url = `${protocol}://${domain}${path}`;
 
     await browser.cookies.set({
       url,
       name: cookie.name,
       value: cookie.value,
       domain: cookie.domain,
-      path: cookie.path,
+      path,
       secure: cookie.secure,
       httpOnly: cookie.httpOnly,
       sameSite: cookie.sameSite,
@@ -119,6 +120,21 @@ export function useCookies() {
     return JSON.stringify(cookies, null, 2);
   }, [cookies]);
 
+  /** 批量写入 cookie 并刷新一次列表，返回成功写入的数量 */
+  const importCookieItems = useCallback(async (items: Omit<CookieItem, 'key'>[]) => {
+    let succeeded = 0;
+    for (const item of items) {
+      try {
+        await setCookieRaw(item);
+        succeeded += 1;
+      } catch (err) {
+        console.error('导入 Cookie 失败:', item.name, err);
+      }
+    }
+    await loadCookies();
+    return succeeded;
+  }, [setCookieRaw, loadCookies]);
+
   /** 导入 cookie (JSON 字符串)，校验失败时抛出异常，批量写入后只刷新一次列表 */
   const importCookies = useCallback(async (json: string) => {
     const items: unknown = JSON.parse(json);
@@ -129,13 +145,18 @@ export function useCookies() {
       if (!item || typeof item !== 'object' || typeof (item as { name?: unknown }).name !== 'string') {
         throw new Error('invalid_cookie_json');
       }
-      await setCookieRaw(item as Omit<CookieItem, 'key'>);
     }
-    await loadCookies();
-  }, [setCookieRaw, loadCookies]);
+    return importCookieItems(items as Omit<CookieItem, 'key'>[]);
+  }, [importCookieItems]);
 
   useEffect(() => {
-    loadCookies();
+    void loadCookies();
+    // Popup 打开期间切换标签页时自动刷新，使列表跟随当前活动 tab
+    const handleActivated = () => { void loadCookies(); };
+    browser.tabs.onActivated.addListener(handleActivated);
+    return () => {
+      browser.tabs.onActivated.removeListener(handleActivated);
+    };
   }, [loadCookies]);
 
   return {
@@ -148,6 +169,7 @@ export function useCookies() {
     removeAllCookies,
     setCookie,
     exportCookies,
+    importCookieItems,
     importCookies,
   };
 }

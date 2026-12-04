@@ -26,7 +26,7 @@ export const NoteTab: React.FC = () => {
         value={content}
         onChange={(e) => setContent(e.target.value)}
         placeholder={t('popup.note.note.placeholder')}
-        className="flex-1 resize-none text-xs font-mono"
+        className="flex-1 resize-none text-body font-mono"
         style={{ border: 'none', boxShadow: 'none', background: 'transparent' }}
       />
     </div>

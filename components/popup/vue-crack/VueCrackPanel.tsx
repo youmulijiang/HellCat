@@ -101,7 +101,7 @@ export const VueCrackPanel: React.FC = () => {
     return (
       <div className="flex flex-col items-center justify-center py-10">
         <Spin size="small" />
-        <Text className="mt-2 text-[11px]" type="secondary">{t('popup.vueCrack.status.detecting')}</Text>
+        <Text className="mt-2 text-body" type="secondary">{t('popup.vueCrack.status.detecting')}</Text>
       </div>
     );
   }
@@ -110,7 +110,7 @@ export const VueCrackPanel: React.FC = () => {
     return (
       <div className="flex flex-col items-center justify-center py-10 gap-2">
         <ExclamationCircleOutlined className="text-red-500 text-lg" />
-        <Text type="danger" className="text-[11px]">{error}</Text>
+        <Text type="danger" className="text-body">{error}</Text>
         <Button size="small" icon={<ReloadOutlined />} onClick={detect}>{t('common.actions.retry')}</Button>
       </div>
     );
@@ -120,7 +120,7 @@ export const VueCrackPanel: React.FC = () => {
     return (
       <div className="flex flex-col items-center justify-center py-10 gap-2">
         <CloseCircleOutlined className="text-red-500 text-lg" />
-        <Text type="secondary" className="text-[11px]">{t('popup.vueCrack.status.notDetected')}</Text>
+        <Text type="secondary" className="text-body">{t('popup.vueCrack.status.notDetected')}</Text>
         <Button size="small" icon={<ReloadOutlined />} onClick={detect}>{t('popup.vueCrack.actions.redetect')}</Button>
       </div>
     );
@@ -142,24 +142,24 @@ export const VueCrackPanel: React.FC = () => {
     <div className="flex flex-col gap-2 py-1 h-full">
       {/* 状态概览 */}
       <div className="flex items-center gap-1.5 flex-wrap">
-        <Tag color="green" className="text-[10px] m-0">
+        <Tag color="green" className="text-micro m-0">
           <CheckCircleOutlined /> Vue {analysis?.vueVersion || ''}
         </Tag>
         {analysis?.routerDetected ? (
-          <Tag color="blue" className="text-[10px] m-0">
+          <Tag color="blue" className="text-micro m-0">
             <CheckCircleOutlined /> {t('popup.vueCrack.labels.router')}
           </Tag>
         ) : (
-          <Tag color="red" className="text-[10px] m-0">
+          <Tag color="red" className="text-micro m-0">
             <CloseCircleOutlined /> {t('popup.vueCrack.status.routerNotDetected')}
           </Tag>
         )}
         {patched && (analysis?.modifiedRoutes?.length ?? 0) > 0 && (
-          <Tag color="orange" className="text-[10px] m-0">
+          <Tag color="orange" className="text-micro m-0">
             {t('popup.vueCrack.status.modifiedRoutes', { count: analysis!.modifiedRoutes.length })}
           </Tag>
         )}
-        {patched && <Tag color="purple" className="text-[10px] m-0">{t('popup.vueCrack.status.guardsCleared')}</Tag>}
+        {patched && <Tag color="purple" className="text-micro m-0">{t('popup.vueCrack.status.guardsCleared')}</Tag>}
         <Button size="small" type="text" icon={<ReloadOutlined />} onClick={detect} className="ml-auto" />
       </div>
 
@@ -180,8 +180,8 @@ export const VueCrackPanel: React.FC = () => {
 
       {/* Base Path 状态栏 */}
       {analysis?.routerDetected && (
-        <div className="flex items-center gap-1.5 text-[11px] bg-gray-50 rounded px-2 py-1">
-          <Text type="secondary" className="text-[11px] shrink-0">{t('popup.vueCrack.labels.basePath')}</Text>
+        <div className="flex items-center gap-1.5 text-muted bg-gray-50 rounded px-2 py-1">
+          <Text type="secondary" className="text-muted shrink-0">{t('popup.vueCrack.labels.basePath')}</Text>
           {editingBasePath ? (
             <>
               <Input
@@ -190,26 +190,26 @@ export const VueCrackPanel: React.FC = () => {
                 onChange={(e) => setBasePathDraft(e.target.value)}
                 onPressEnter={commitBasePath}
                 placeholder={t('popup.vueCrack.placeholders.basePath')}
-                className="flex-1 text-[11px] h-6!"
+                className="flex-1 text-body h-6!"
                 autoFocus
               />
-              <Button size="small" type="primary" onClick={commitBasePath} className="h-6! text-[10px]">{t('common.actions.confirm')}</Button>
-              <Button size="small" onClick={resetBasePath} className="h-6! text-[10px]">{t('popup.vueCrack.actions.resetBasePath')}</Button>
+              <Button size="small" type="primary" onClick={commitBasePath} className="h-6! text-micro">{t('common.actions.confirm')}</Button>
+              <Button size="small" onClick={resetBasePath} className="h-6! text-micro">{t('popup.vueCrack.actions.resetBasePath')}</Button>
             </>
           ) : (
             <>
               <Text
                 code
-                className="text-[11px] cursor-pointer"
+                className="text-body cursor-pointer"
                 onClick={() => { setBasePathDraft(effectiveBasePath); setEditingBasePath(true); }}
               >
                 {effectiveBasePath || t('popup.vueCrack.labels.none')}
               </Text>
               {customBasePath !== undefined && (
-                <Tag color="blue" className="text-[9px] m-0 leading-tight">{t('popup.vueCrack.labels.custom')}</Tag>
+                <Tag color="blue" className="text-micro m-0 leading-tight">{t('popup.vueCrack.labels.custom')}</Tag>
               )}
               {customBasePath === undefined && inferredBasePath && (
-                <Tag color="cyan" className="text-[9px] m-0 leading-tight">{t('popup.vueCrack.labels.inferred')}</Tag>
+                <Tag color="cyan" className="text-micro m-0 leading-tight">{t('popup.vueCrack.labels.inferred')}</Tag>
               )}
               <Tooltip title={t('popup.vueCrack.tooltips.editBasePath')}>
                 <EditOutlined
@@ -239,7 +239,7 @@ export const VueCrackPanel: React.FC = () => {
           renderItem={(item) => (
             <List.Item className="py-1.5! px-2! group hover:bg-gray-50" style={{ padding: '6px 8px' }}>
               <div className="flex items-center w-full gap-2 min-w-0">
-                <Text className="text-[11px] truncate flex-1 font-mono" title={item.url}>
+                <Text className="text-body truncate flex-1 font-mono" title={item.url}>
                   {item.url}
                 </Text>
                 <Space size={6} className="shrink-0">

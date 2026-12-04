@@ -27,7 +27,7 @@ export const HomePanel: React.FC = () => {
             href="https://github.com/youmulijiang/Hellcat"
             target="_blank"
             rel="noreferrer"
-            className="mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium text-slate-500 transition-all hover:bg-slate-100 hover:text-slate-700"
+            className="mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-muted font-medium text-slate-500 transition-all hover:bg-slate-100 hover:text-slate-700"
           >
             <GithubOutlined />
             {t('popup.home.author')}

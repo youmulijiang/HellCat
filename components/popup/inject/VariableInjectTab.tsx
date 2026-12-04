@@ -90,8 +90,8 @@ export const VariableInjectTab: React.FC<Props> = ({
                 value={v.key}
                 onChange={e => onUpdate(v.id, { key: e.target.value })}
                 className="flex-1 font-mono text-sm"
-                prefix={<span className="text-xs text-gray-300">{'{{'}</span>}
-                suffix={<span className="text-xs text-gray-300">{'}}'}</span>}
+                prefix={<span className="text-muted text-gray-300">{'{{'}</span>}
+                suffix={<span className="text-muted text-gray-300">{'}}'}</span>}
               />
               <span className="text-sm text-gray-300">=</span>
               <Input
@@ -125,7 +125,7 @@ export const VariableInjectTab: React.FC<Props> = ({
       </Tooltip>
 
       {/* 说明 */}
-      <div className="px-1 text-xs leading-5 text-gray-400">
+      <div className="px-1 text-muted leading-5 text-gray-400">
         <p>
           • {t('popup.inject.variable.help.placeholderUsage')}
           <code className="ml-1 rounded bg-gray-100 px-1">{'{{'}{t('popup.inject.variable.help.examplePlaceholder')}{'}}'}</code>

@@ -45,7 +45,7 @@ export const BypassListModal: React.FC<BypassListModalProps> = ({
       cancelText={t('common.actions.cancel')}
       destroyOnClose
     >
-      <div className="text-xs text-gray-500 mb-2">
+      <div className="text-muted text-gray-500 mb-2">
         {t('popup.proxy.modal.bypassDescription')}
       </div>
 
@@ -64,14 +64,14 @@ export const BypassListModal: React.FC<BypassListModalProps> = ({
 
       <div className="flex flex-wrap gap-1 max-h-48 overflow-y-auto">
         {list.length === 0 && (
-          <div className="text-xs text-gray-400 py-2">{t('popup.proxy.modal.bypassEmpty')}</div>
+          <div className="text-muted text-gray-400 py-2">{t('popup.proxy.modal.bypassEmpty')}</div>
         )}
         {list.map(item => (
           <Tag
             key={item}
             closable
             onClose={() => handleRemove(item)}
-            className="text-xs"
+            className="text-muted"
           >
             {item}
           </Tag>
@@ -79,13 +79,13 @@ export const BypassListModal: React.FC<BypassListModalProps> = ({
       </div>
 
       <div className="mt-3 flex gap-1 flex-wrap">
-        <span className="text-[10px] text-gray-400">{t('common.labels.quickAdd')}</span>
+        <span className="text-micro text-gray-400">{t('common.labels.quickAdd')}</span>
         {['localhost', '127.0.0.1', '<local>', '*.local', '10.*', '172.16.*', '192.168.*']
           .filter(p => !list.includes(p))
           .map(preset => (
             <Tag
               key={preset}
-              className="text-[10px] cursor-pointer hover:border-blue-400"
+              className="text-micro cursor-pointer hover:border-blue-400"
               onClick={() => setList(prev => [...prev, preset])}
             >
               + {preset}

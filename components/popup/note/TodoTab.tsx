@@ -71,7 +71,7 @@ export const TodoTab: React.FC = () => {
           onPressEnter={handleAdd}
           placeholder={t('popup.note.todo.inputPlaceholder')}
           size="small"
-          className="flex-1 text-xs"
+          className="flex-1 text-muted"
         />
         <Button type="primary" size="small" icon={<PlusOutlined />} onClick={handleAdd}>
           {t('common.actions.add')}
@@ -81,15 +81,15 @@ export const TodoTab: React.FC = () => {
       {/* 统计栏 */}
       {totalCount > 0 && (
         <div className="flex items-center justify-between">
-          <div className="text-[10px] text-gray-400">
+          <div className="text-micro text-gray-400">
             {t('popup.note.todo.statsSummary', { total: totalCount })}{' '}
-            <Tag color={doneCount === totalCount ? 'success' : 'default'} className="text-[10px]">
+            <Tag color={doneCount === totalCount ? 'success' : 'default'} className="text-micro">
               {doneCount}/{totalCount}
             </Tag>
           </div>
           <Button type="text" size="small" icon={<ClearOutlined />}
             onClick={handleClearDone} disabled={doneCount === 0}
-            className="text-[10px] text-gray-400">
+            className="text-micro text-gray-400">
             {t('popup.note.todo.clearCompleted')}
           </Button>
         </div>
@@ -106,7 +106,7 @@ export const TodoTab: React.FC = () => {
                 ${todo.done ? 'border-gray-100 bg-gray-50' : 'border-gray-200 bg-white hover:border-gray-300'}`}
             >
               <Checkbox checked={todo.done} onChange={() => handleToggle(todo.id)} />
-              <span className={`flex-1 text-xs break-all ${todo.done ? 'line-through text-gray-400' : 'text-gray-700'}`}>
+              <span className={`flex-1 text-body break-all ${todo.done ? 'line-through text-gray-400' : 'text-gray-700'}`}>
                 {todo.text}
               </span>
               <Popconfirm

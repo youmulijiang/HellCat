@@ -61,8 +61,8 @@ export const ScriptInjectTab: React.FC<Props> = ({
     key: p.key,
     label: (
       <div className="flex flex-col py-0.5">
-        <span className="text-xs font-medium">{t(p.labelKey)}</span>
-        <span className="text-[10px] text-gray-400 leading-tight">{t(p.descriptionKey)}</span>
+        <span className="text-muted font-medium">{t(p.labelKey)}</span>
+        <span className="text-micro text-gray-400 leading-tight">{t(p.descriptionKey)}</span>
       </div>
     ),
   }));
@@ -136,7 +136,7 @@ export const ScriptInjectTab: React.FC<Props> = ({
     <div className="flex flex-col gap-2 h-full">
       {/* 工具栏 */}
       <div className="flex items-center justify-between">
-        <span className="text-xs text-gray-500">{t('popup.inject.script.listTitle', { count: scripts.length })}</span>
+        <span className="text-muted text-gray-500">{t('popup.inject.script.listTitle', { count: scripts.length })}</span>
         <div className="flex items-center gap-1">
           <Tooltip title={t('popup.inject.script.tooltips.injectAll')}>
             <Button size="small" type="primary" icon={<ThunderboltOutlined />} onClick={handleInjectAll}>
@@ -177,7 +177,7 @@ export const ScriptInjectTab: React.FC<Props> = ({
                     onChange={() => void handleToggle(script.id)}
                   />
                 </Tooltip>
-                <span className="text-xs truncate" title={script.name}>{script.name}</span>
+                <span className="text-body truncate" title={script.name}>{script.name}</span>
               </div>
               <div className="flex items-center gap-0.5 shrink-0">
                 <Tooltip title={t('popup.inject.script.tooltips.run')}>

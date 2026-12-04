@@ -132,6 +132,8 @@ export const SCAN_PATTERNS = {
   COMPANY: /(?:[\u4e00-\u9fa5\（\）]{4,15}[^的](?:公司|中心)|[\u4e00-\u9fa5\（\）]{2,10}[^的](?:软件)|[\u4e00-\u9fa5]{2,15}(?:科技|集团))(?!法|点|与|查)/g,
   /** Cookie / 会话凭证 */
   COOKIE: /\b\w*(?:token|PHPSESSID|JSESSIONID)\s*[:=]\s*["']?(?!localStorage)(?:[a-zA-Z0-9-._]{4,})["']?/ig,
+  /** Windows 本地路径泄露（SnowEyes WINDOWS_PATH） */
+  WINDOWS_PATH: /(?:c|d|e|f|g):(?:\\[\w\u4e00-\u9fa5_@.-]+)+/gi,
 };
 
 // ─────────────────────────────────────────────

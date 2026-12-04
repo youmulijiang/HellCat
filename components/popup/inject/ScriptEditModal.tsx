@@ -64,7 +64,7 @@ export const ScriptEditModal: React.FC<Props> = ({
           <TextArea
             rows={10}
             placeholder={t('popup.inject.script.modal.codePlaceholder')}
-            className="font-mono text-xs"
+            className="font-mono text-muted"
             spellCheck={false}
           />
         </Form.Item>
@@ -74,7 +74,7 @@ export const ScriptEditModal: React.FC<Props> = ({
           tooltip={t('popup.inject.script.modal.urlPatternTooltip')}
           extra={t('popup.inject.script.modal.urlPatternExtra')}
         >
-          <Input placeholder="*://*.example.com/*" size="small" className="font-mono text-xs" allowClear />
+          <Input placeholder="*://*.example.com/*" size="small" className="font-mono text-muted" allowClear />
         </Form.Item>
       </Form>
     </Modal>

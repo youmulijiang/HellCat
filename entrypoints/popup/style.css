@@ -1,5 +1,18 @@
 @import "tailwindcss";
 
+/* 语义化字号：Popup 为 420px 窄面板，中文正文不宜低于 12px。
+   body=主要信息 / muted=次要说明 / micro=计数、Tag、时间戳等极短辅助文本 */
+@theme {
+  --text-body: 13px;
+  --text-muted: 12px;
+  --text-micro: 11px;
+}
+
+/* antd 组件的 font-size 由 CSS-in-JS 注入，用 #root 提升优先级确保语义字号生效 */
+#root .text-body { font-size: 13px; }
+#root .text-muted { font-size: 12px; }
+#root .text-micro { font-size: 11px; }
+
 * {
   margin: 0;
   padding: 0;
