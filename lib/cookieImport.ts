@@ -7,6 +7,7 @@
  * 3. cURL 命令（curl 'https://...' -H 'Cookie: ...' / -b '...'）
  * 4. 纯 Cookie 字符串（a=1; b=2）
  * 5. 导出的 JSON 数组（保持向后兼容）
+ * 6. Netscape HTTP Cookie File（含 #HttpOnly_ 扩展）
  *
  * 本文件为纯函数，不依赖浏览器 API 与路径别名，便于单元测试。
  */
@@ -22,9 +23,11 @@ export interface ParsedCookie {
   httpOnly: boolean;
   sameSite: CookieSameSite;
   expirationDate?: number;
+  /** Netscape 格式可还原 hostOnly；其他格式不指定，由调用方决定 */
+  hostOnly?: boolean;
 }
 
-export type CookieImportFormat = 'json' | 'curl' | 'headers' | 'cookieString' | 'empty';
+export type CookieImportFormat = 'json' | 'netscape' | 'curl' | 'headers' | 'cookieString' | 'empty';
 
 export interface CookieImportParseResult {
   cookies: ParsedCookie[];
@@ -184,6 +187,62 @@ function parseJson(text: string, currentDomain: string): CookieImportParseResult
   }
 }
 
+/**
+ * 解析 Netscape HTTP Cookie File（curl / Cookie-Editor 导出的标准格式）。
+ * 字段以 Tab 分隔：domain、includeSubdomains、path、secure、expiration、name、value。
+ * `#HttpOnly_` 前缀是 curl 的扩展，用于保留 HttpOnly 标记。
+ */
+function parseNetscape(text: string, currentDomain: string): CookieImportParseResult | null {
+  const cookies: ParsedCookie[] = [];
+  let suggestedDomain = '';
+
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line) continue;
+
+    let httpOnly = false;
+    let dataLine = line;
+    if (/^#HttpOnly_/i.test(dataLine)) {
+      httpOnly = true;
+      dataLine = dataLine.replace(/^#HttpOnly_/i, '');
+    } else if (dataLine.startsWith('#')) {
+      continue;
+    }
+
+    const parts = dataLine.split('\t');
+    if (parts.length < 7) continue;
+
+    const [domainRaw, subRaw, pathRaw, secureRaw, expiryRaw, nameRaw, valueRaw] = parts;
+    const name = nameRaw.trim();
+    if (!name) continue;
+    const domain = normalizeDomain(domainRaw);
+    if (!domain) continue;
+    if (!suggestedDomain) suggestedDomain = domain;
+
+    const includeSubdomains = /^TRUE$/i.test(subRaw.trim());
+    const expirationSeconds = Number(expiryRaw.trim());
+    const expirationDate =
+      Number.isFinite(expirationSeconds) && expirationSeconds > 0
+        ? Math.floor(expirationSeconds)
+        : undefined;
+
+    cookies.push({
+      name,
+      value: valueRaw ?? '',
+      domain,
+      path: pathRaw.trim() || '/',
+      secure: /^TRUE$/i.test(secureRaw.trim()),
+      httpOnly,
+      sameSite: 'unspecified',
+      expirationDate,
+      hostOnly: !includeSubdomains,
+    });
+  }
+
+  if (!cookies.length) return null;
+  return { cookies, suggestedDomain: suggestedDomain || currentDomain, format: 'netscape' };
+}
+
 /** 解析 cURL 命令 */
 function parseCurl(text: string, currentDomain: string): CookieImportParseResult | null {
   const urlMatch = text.match(/https?:\/\/[^\s'"\\]+/i);
@@ -270,6 +329,10 @@ export function parseCookieImport(input: string, currentDomain: string): CookieI
     const result = parseJson(text, currentDomain);
     if (result) return result;
   }
+
+  // Netscape 文件按 Tab 分列，不会与 JSON / cURL / 请求头混淆，优先识别
+  const netscapeResult = parseNetscape(text, currentDomain);
+  if (netscapeResult) return netscapeResult;
 
   if (/^curl\s/i.test(text)) {
     const result = parseCurl(text, currentDomain);

@@ -14,11 +14,11 @@ export default defineConfig({
       96: '/icon/logo.png',
       128: '/icon/logo.png',
     },
-    permissions: ['debugger', 'cookies', 'activeTab', 'tabs', 'proxy', 'scripting', 'storage', 'alarms'],
+    permissions: ['debugger', 'cookies', 'activeTab', 'tabs', 'proxy', 'scripting', 'storage', 'alarms', 'webRequest'],
     host_permissions: ['<all_urls>'],
     web_accessible_resources: [
       {
-        resources: ['vue-detector.js'],
+        resources: ['vue-detector.js', 'fingerprint-detector.js'],
         matches: ['*://*/*'],
       },
     ],

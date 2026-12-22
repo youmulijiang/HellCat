@@ -1,4 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
+import type { CookieSameSite } from '@/lib/cookieImport';
+import {
+  buildCookieUrl,
+  deriveHostOnly,
+  deriveSession,
+  isCookieIdentityChanged,
+} from '@/lib/cookieUtils';
 
 type BrowserCookie = {
   name: string;
@@ -9,6 +16,14 @@ type BrowserCookie = {
   httpOnly: boolean;
   sameSite?: string;
   expirationDate?: number;
+  hostOnly?: boolean;
+  session?: boolean;
+};
+
+/** 写入 Cookie 的表单数据（hostOnly / session 可省略，由 hook 推导） */
+export type CookieInput = Omit<CookieItem, 'key' | 'hostOnly' | 'session'> & {
+  hostOnly?: boolean;
+  session?: boolean;
 };
 
 export interface CookieItem {
@@ -18,9 +33,13 @@ export interface CookieItem {
   path: string;
   secure: boolean;
   httpOnly: boolean;
-  sameSite: 'no_restriction' | 'lax' | 'strict' | 'unspecified';
+  sameSite: CookieSameSite;
   expirationDate?: number;
-  /** 用于标识的唯一key */
+  /** domain 无前导点 = 仅当前主机可见；有前导点 = 父域共享 */
+  hostOnly: boolean;
+  /** 会话 Cookie（无过期时间） */
+  session: boolean;
+  /** 用于标识的唯一 key */
   key: string;
 }
 
@@ -32,10 +51,19 @@ const toCookieItem = (c: BrowserCookie): CookieItem => ({
   path: c.path,
   secure: c.secure,
   httpOnly: c.httpOnly,
-  sameSite: c.sameSite as CookieItem['sameSite'],
+  sameSite: c.sameSite as CookieSameSite,
   expirationDate: c.expirationDate,
+  hostOnly: deriveHostOnly(c),
+  session: deriveSession(c),
   key: `${c.domain}|${c.path}|${c.name}`,
 });
+
+
+/** 批量导入结果 */
+export interface CookieImportResult {
+  succeeded: number;
+  failed: string[];
+}
 
 export function useCookies() {
   const [cookies, setCookies] = useState<CookieItem[]>([]);
@@ -70,11 +98,8 @@ export function useCookies() {
   }, [getCurrentTab]);
 
   /** 删除单个 cookie（不刷新列表，供批量操作复用） */
-  const removeCookieRaw = useCallback(async (cookie: CookieItem) => {
-    const protocol = cookie.secure ? 'https' : 'http';
-    const domain = cookie.domain.startsWith('.') ? cookie.domain.slice(1) : cookie.domain;
-    const url = `${protocol}://${domain}${cookie.path}`;
-    await browser.cookies.remove({ url, name: cookie.name });
+  const removeCookieRaw = useCallback(async (cookie: Pick<CookieItem, 'domain' | 'path' | 'secure' | 'name'>) => {
+    await browser.cookies.remove({ url: buildCookieUrl(cookie), name: cookie.name });
   }, []);
 
   /** 删除单个 cookie 并刷新列表 */
@@ -89,28 +114,61 @@ export function useCookies() {
     await loadCookies();
   }, [cookies, removeCookieRaw, loadCookies]);
 
-  /** 添加或更新 cookie（不刷新列表，供批量操作复用） */
-  const setCookieRaw = useCallback(async (cookie: Omit<CookieItem, 'key'>) => {
-    const protocol = cookie.secure ? 'https' : 'http';
-    const domain = cookie.domain.startsWith('.') ? cookie.domain.slice(1) : cookie.domain;
-    const path = cookie.path.startsWith('/') ? cookie.path : `/${cookie.path}`;
-    const url = `${protocol}://${domain}${path}`;
-
-    await browser.cookies.set({
-      url,
+  /**
+   * 写入 cookie（不刷新列表）
+   * hostOnly=true 时不传 domain 参数，让 Chrome 按 url 创建仅主机可见的 cookie；
+   * hostOnly=false 时显式传带点的 domain，创建父域共享 cookie。
+   * session=true 时不传 expirationDate，创建会话 cookie。
+   */
+  const setCookieRaw = useCallback(async (cookie: CookieInput) => {
+    const hostOnly = deriveHostOnly(cookie);
+    const session = deriveSession(cookie);
+    const details: Parameters<typeof browser.cookies.set>[0] = {
+      url: buildCookieUrl(cookie),
       name: cookie.name,
       value: cookie.value,
-      domain: cookie.domain,
-      path,
+      path: cookie.path.startsWith('/') ? cookie.path : `/${cookie.path}`,
       secure: cookie.secure,
       httpOnly: cookie.httpOnly,
       sameSite: cookie.sameSite,
-      expirationDate: cookie.expirationDate,
-    });
+    };
+    if (!hostOnly) {
+      details.domain = cookie.domain.startsWith('.') ? cookie.domain : `.${cookie.domain}`;
+    }
+    if (!session && cookie.expirationDate) {
+      details.expirationDate = cookie.expirationDate;
+    }
+    await browser.cookies.set(details);
   }, []);
 
+  /**
+   * 编辑 cookie：name / domain / path / hostOnly 是 cookie 身份的一部分，
+   * 变化时必须先删除旧 cookie 再写入新 cookie，否则会留下重复条目。
+   * 写入失败时尝试恢复旧 cookie。
+   */
+  const updateCookie = useCallback(async (oldCookie: CookieItem, next: CookieInput) => {
+    const identityChanged = isCookieIdentityChanged(oldCookie, next);
+
+    if (identityChanged) {
+      await removeCookieRaw(oldCookie);
+      try {
+        await setCookieRaw(next);
+      } catch (err) {
+        try {
+          await setCookieRaw(oldCookie);
+        } catch {
+          /* 回滚失败不覆盖原始错误 */
+        }
+        throw err;
+      }
+    } else {
+      await setCookieRaw(next);
+    }
+    await loadCookies();
+  }, [removeCookieRaw, setCookieRaw, loadCookies]);
+
   /** 添加或更新 cookie 并刷新列表 */
-  const setCookie = useCallback(async (cookie: Omit<CookieItem, 'key'>) => {
+  const setCookie = useCallback(async (cookie: CookieInput) => {
     await setCookieRaw(cookie);
     await loadCookies();
   }, [setCookieRaw, loadCookies]);
@@ -120,8 +178,9 @@ export function useCookies() {
     return JSON.stringify(cookies, null, 2);
   }, [cookies]);
 
-  /** 批量写入 cookie 并刷新一次列表，返回成功写入的数量 */
-  const importCookieItems = useCallback(async (items: Omit<CookieItem, 'key'>[]) => {
+  /** 批量写入 cookie 并刷新一次列表，返回成功数与失败项名称 */
+  const importCookieItems = useCallback(async (items: CookieInput[]): Promise<CookieImportResult> => {
+    const failed: string[] = [];
     let succeeded = 0;
     for (const item of items) {
       try {
@@ -129,14 +188,15 @@ export function useCookies() {
         succeeded += 1;
       } catch (err) {
         console.error('导入 Cookie 失败:', item.name, err);
+        failed.push(item.name);
       }
     }
     await loadCookies();
-    return succeeded;
+    return { succeeded, failed };
   }, [setCookieRaw, loadCookies]);
 
   /** 导入 cookie (JSON 字符串)，校验失败时抛出异常，批量写入后只刷新一次列表 */
-  const importCookies = useCallback(async (json: string) => {
+  const importCookies = useCallback(async (json: string): Promise<CookieImportResult> => {
     const items: unknown = JSON.parse(json);
     if (!Array.isArray(items) || items.length === 0) {
       throw new Error('invalid_cookie_json');
@@ -146,7 +206,7 @@ export function useCookies() {
         throw new Error('invalid_cookie_json');
       }
     }
-    return importCookieItems(items as Omit<CookieItem, 'key'>[]);
+    return importCookieItems(items as CookieInput[]);
   }, [importCookieItems]);
 
   useEffect(() => {
@@ -168,9 +228,9 @@ export function useCookies() {
     removeCookie,
     removeAllCookies,
     setCookie,
+    updateCookie,
     exportCookies,
     importCookieItems,
     importCookies,
   };
 }
-

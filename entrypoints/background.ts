@@ -15,6 +15,8 @@ import {
   normalizeUrlScreenshotState,
 } from '@/types/url-screenshot';
 import { urlScreenshotDb } from '@/stores/urlScreenshotDb';
+import { identifyFromCookies, identifyFromHeaders } from '@/config/info-collect-fingerprints';
+import { matchStackHeaderRules } from '@/config/stackprism-rules';
 import i18n from '@/lib/i18n';
 
 export default defineBackground(() => {
@@ -33,6 +35,25 @@ export default defineBackground(() => {
   let urlScreenshotState = createIdleUrlScreenshotState();
   let urlScreenshotAbortRequested = false;
   let urlScreenshotRunToken = 0;
+
+  /** 按 tabId 缓存主文档响应头，供信息收集的服务端指纹识别使用 */
+  const responseHeadersByTab = new Map<number, Record<string, string>>();
+
+  browser.webRequest.onHeadersReceived.addListener(
+    (details) => {
+      if (details.tabId < 0 || details.type !== 'main_frame') return undefined;
+      const headers: Record<string, string> = {};
+      for (const header of details.responseHeaders ?? []) {
+        if (header.value) headers[header.name.toLowerCase()] = header.value;
+      }
+      responseHeadersByTab.set(details.tabId, headers);
+      return undefined;
+    },
+    { urls: ['<all_urls>'] },
+    ['responseHeaders'],
+  );
+
+  browser.tabs.onRemoved.addListener((tabId) => responseHeadersByTab.delete(tabId));
 
   const isInjectableUrl = (url?: string) => Boolean(url && /^https?:\/\//.test(url));
 
@@ -668,6 +689,32 @@ export default defineBackground(() => {
         .then((resp) => resp.text())
         .then((content) => sendResponse({ content }))
         .catch(() => sendResponse({ content: null }));
+      return true; // 异步响应
+    }
+
+    if (message.action === 'getServerFingerprints') {
+      void (async () => {
+        try {
+          const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+          const headers = (tab?.id != null ? responseHeadersByTab.get(tab.id) : undefined) ?? {};
+          const fingers = identifyFromHeaders(headers);
+          const cookieNames: string[] = [];
+          if (tab?.url) {
+            try {
+              const cookies = await browser.cookies.getAll({ url: tab.url });
+              cookieNames.push(...cookies.map((cookie) => cookie.name));
+              fingers.push(...identifyFromCookies(cookieNames));
+            } catch {
+              /* 无 Cookie 权限时忽略 */
+            }
+          }
+          // StackPrism 响应头规则：覆盖更多服务器/WAF/CDN/后端语言
+          fingers.push(...matchStackHeaderRules(headers, cookieNames));
+          sendResponse({ fingers });
+        } catch {
+          sendResponse({ fingers: [] });
+        }
+      })();
       return true; // 异步响应
     }
 

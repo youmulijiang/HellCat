@@ -98,7 +98,21 @@ export interface AppTranslationSchema {
       messages: {
         copiedSection: string;
       };
+      groups: {
+        all: string;
+        tech: string;
+        assets: string;
+        sensitive: string;
+        files: string;
+      };
+      overview: {
+        total: string;
+        categories: string;
+        fingers: string;
+        progress: string;
+      };
       sections: {
+        fingers: string;
         domains: string;
         absoluteApis: string;
         apis: string;
@@ -114,16 +128,24 @@ export interface AppTranslationSchema {
         cookies: string;
         companies: string;
         githubUrls: string;
+        routes: string;
         vueFiles: string;
         imageFiles: string;
         docFiles: string;
         moduleFiles: string;
+        thirdPartyLibs: string;
+        windowsPaths: string;
       };
     };
     dork: {
       labels: {
         freeText: string;
         generatedQuery: string;
+        engines: string;
+        templates: string;
+        multiSearch: string;
+        multiSearchHint: string;
+        operatorUnit: string;
       };
       placeholders: {
         freeText: string;
@@ -134,11 +156,15 @@ export interface AppTranslationSchema {
         include: string;
         exclude: string;
         clickToSearch: string;
+        clickToCopy: string;
+        multiSearch: string;
       };
       messages: {
         inputRequired: string;
+        openedEngines: string;
       };
       operators: {
+        common: Record<string, { label: string; placeholder: string }>;
         google: {
           site: {
             label: string;
@@ -216,6 +242,7 @@ export interface AppTranslationSchema {
           };
         };
       };
+      templates: Record<string, string>;
     };
     vueCrack: {
       status: {
@@ -269,32 +296,55 @@ export interface AppTranslationSchema {
       searchPlaceholder: string;
       empty: string;
       confirmDeleteAll: string;
+      confirmDeleteAllCount: string;
+      confirmDelete: string;
+      fields: {
+        hostOnly: string;
+        session: string;
+      };
+      hints: {
+        hostOnly: string;
+        domainScope: string;
+      };
       tooltips: {
         copyAll: string;
+        import: string;
+        export: string;
         exportJson: string;
         importFromClipboard: string;
         importFromHeaders: string;
         importJsonFromClipboard: string;
+        importExport: string;
         deleteAll: string;
         copyValue: string;
       };
       messages: {
         copiedAll: string;
         exportedToClipboard: string;
+        exportedFormat: string;
         importSuccess: string;
         importFailed: string;
         importedCount: string;
+        importedWithFailures: string;
         deletedAll: string;
       };
       importModal: {
         title: string;
         description: string;
+        supportedFormats: string;
         placeholder: string;
         parsedCount: string;
         noCookies: string;
         domainOverride: string;
         overwrite: string;
+        backButton: string;
         importButton: string;
+      };
+      exportMenu: {
+        title: string;
+        json: string;
+        headerString: string;
+        netscape: string;
       };
       modal: {
         addTitle: string;
@@ -756,6 +806,31 @@ export interface AppTranslationSchema {
         asymmetric: string;
         jwt: string;
       };
+      fields: {
+        separator: string;
+        algorithm: string;
+        outputFormat: string;
+        keyFormat: string;
+        ivFormat: string;
+        mode: string;
+        padding: string;
+        expiresIn: string;
+        issuer: string;
+        audience: string;
+        subject: string;
+        ignoreExpiration: string;
+        signature: string;
+        secretKey: string;
+        iv: string;
+        publicKey: string;
+        privateKey: string;
+      };
+      tools: {
+        rsaSign: string;
+      };
+      descriptions: {
+        jwt: string;
+      };
       ivOptional: string;
       inputPlaceholder: string;
       outputPlaceholder: string;
@@ -764,8 +839,42 @@ export interface AppTranslationSchema {
       decode: string;
       swapInputOutput: string;
       copyOutput: string;
+      copyInput: string;
+      shortcutHint: string;
+      keyGeneration: {
+        label: string;
+        button: string;
+        success: string;
+        failed: string;
+      };
+      messages: {
+        emptyInput: string;
+        emptyResult: string;
+        signatureValid: string;
+        signatureInvalid: string;
+      };
       errors: {
         secretKeyRequired: string;
+        invalidHex: string;
+        invalidBase64: string;
+        invalidBase32: string;
+        invalidBase58: string;
+        keyRequired: string;
+        invalidKeyLength: string;
+        ivRequired: string;
+        invalidIvLength: string;
+        invalidCiphertext: string;
+        decryptionFailed: string;
+        invalidPem: string;
+        oaepPrivateKeyFormat: string;
+        rsaFailed: string;
+        publicKeyRequired: string;
+        privateKeyRequired: string;
+        signatureRequired: string;
+        invalidJwtKey: string;
+        invalidJson: string;
+        invalidExpiresIn: string;
+        unsupportedAlgorithm: string;
       };
       jwt: {
         signatureVerified: string;

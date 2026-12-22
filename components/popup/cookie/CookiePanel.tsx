@@ -7,14 +7,24 @@ import {
   CopyOutlined,
   ReloadOutlined,
   ImportOutlined,
-  ExportOutlined,
   SearchOutlined,
-  CodeOutlined,
 } from '@ant-design/icons';
-import { useCookies, type CookieItem } from '@/hooks/useCookies';
+import {
+  useCookies,
+  type CookieItem,
+  type CookieInput,
+  type CookieImportResult,
+} from '@/hooks/useCookies';
+import { serializeCookies, type CookieExportFormat } from '@/lib/cookieExport';
 import { CookieList } from './CookieList';
-import { CookieEditModal } from './CookieEditModal';
 import { CookieImportModal } from './CookieImportModal';
+import { CookieExportPopover } from './CookieExportPopover';
+
+const EXPORT_FORMAT_LABELS: Record<CookieExportFormat, string> = {
+  json: 'JSON',
+  headerString: 'Header String',
+  netscape: 'Netscape',
+};
 
 export const CookiePanel: React.FC = () => {
   const { t } = useTranslation();
@@ -26,38 +36,35 @@ export const CookiePanel: React.FC = () => {
     removeCookie,
     removeAllCookies,
     setCookie,
-    exportCookies,
+    updateCookie,
     importCookieItems,
-    importCookies,
   } = useCookies();
 
-  const [editModalOpen, setEditModalOpen] = useState(false);
-  const [editingCookie, setEditingCookie] = useState<CookieItem | null>(null);
+  const [adding, setAdding] = useState(false);
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [searchKeyword, setSearchKeyword] = useState('');
 
   const filteredCookies = searchKeyword
-    ? cookies.filter(
-        (c) =>
-          c.name.toLowerCase().includes(searchKeyword.toLowerCase()) ||
-          c.value.toLowerCase().includes(searchKeyword.toLowerCase()),
+    ? cookies.filter((c) =>
+        [c.name, c.value, c.domain, c.path].some((field) =>
+          field.toLowerCase().includes(searchKeyword.toLowerCase()),
+        ),
       )
     : cookies;
 
-  const handleEdit = (cookie: CookieItem) => {
-    setEditingCookie(cookie);
-    setEditModalOpen(true);
-  };
-
-  const handleAdd = () => {
-    setEditingCookie(null);
-    setEditModalOpen(true);
-  };
-
-  const handleSave = async (cookie: Omit<CookieItem, 'key'>) => {
+  const handleAddSave = async (cookie: CookieInput) => {
     try {
       await setCookie(cookie);
-      setEditModalOpen(false);
+      setAdding(false);
+      message.success(t('common.feedback.saveSuccess'));
+    } catch {
+      message.error(t('common.feedback.saveFailed'));
+    }
+  };
+
+  const handleSave = async (oldCookie: CookieItem, next: CookieInput) => {
+    try {
+      await updateCookie(oldCookie, next);
       message.success(t('common.feedback.saveSuccess'));
     } catch {
       message.error(t('common.feedback.saveFailed'));
@@ -70,10 +77,14 @@ export const CookiePanel: React.FC = () => {
   };
 
   /** 统一剪贴板写入，失败时不误报成功 */
-  const copyToClipboard = async (text: string, successKey: string) => {
+  const copyToClipboard = async (
+    text: string,
+    successKey: string,
+    params?: Record<string, string | number>,
+  ) => {
     try {
       await navigator.clipboard.writeText(text);
-      message.success(t(successKey));
+      message.success(t(successKey, params));
     } catch {
       message.error(t('common.feedback.copyFailed'));
     }
@@ -88,26 +99,33 @@ export const CookiePanel: React.FC = () => {
     void copyToClipboard(text, 'popup.cookie.messages.copiedAll');
   };
 
-  const handleExport = () => {
-    void copyToClipboard(exportCookies(), 'popup.cookie.messages.exportedToClipboard');
+  /** 按 Cookie-Editor 的三种格式导出到剪贴板 */
+  const handleExport = (format: CookieExportFormat) => {
+    const text = serializeCookies(cookies, format);
+    void copyToClipboard(text, 'popup.cookie.messages.exportedFormat', {
+      format: EXPORT_FORMAT_LABELS[format],
+    });
   };
 
-  /** 从剪贴板导入 JSON（兼容旧行为） */
-  const handleImport = async () => {
-    try {
-      const text = await navigator.clipboard.readText();
-      const count = await importCookies(text);
-      message.success(t('popup.cookie.messages.importedCount', { count }));
-    } catch {
-      message.error(t('popup.cookie.messages.importFailed'));
+  /** 显示导入结果：成功数 + 失败明细 */
+  const showImportResult = (result: CookieImportResult) => {
+    if (result.failed.length) {
+      message.warning(
+        t('popup.cookie.messages.importedWithFailures', {
+          count: result.succeeded,
+          failed: result.failed.join(', '),
+        }),
+      );
+    } else {
+      message.success(t('popup.cookie.messages.importedCount', { count: result.succeeded }));
     }
   };
 
   /** 从请求头 / cURL / Cookie 字符串导入 */
-  const handleImportParsed = async (cookies: Omit<CookieItem, 'key'>[]) => {
-    const count = await importCookieItems(cookies);
-    message.success(t('popup.cookie.messages.importedCount', { count }));
-    return count;
+  const handleImportParsed = async (items: CookieInput[]): Promise<number> => {
+    const result = await importCookieItems(items);
+    showImportResult(result);
+    return result.succeeded;
   };
 
   const handleDeleteAll = async () => {
@@ -117,28 +135,44 @@ export const CookiePanel: React.FC = () => {
 
   return (
     <div className="flex flex-col h-full">
-      {/* 域名信息和操作栏 */}
+      {/* 域名信息 + 精简操作栏 */}
       <div className="flex items-center justify-between px-3 py-2 border-b border-gray-100 bg-gray-50/50">
-        <div className="flex items-center gap-2">
-          <span className="text-muted font-medium text-gray-700">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="text-muted font-medium text-gray-700 truncate">
             {currentDomain || t('popup.cookie.unknownDomain')}
           </span>
-          <span className="text-micro text-gray-400">({filteredCookies.length})</span>
+          <span className="text-micro text-gray-400 shrink-0">
+            {searchKeyword ? `${filteredCookies.length}/${cookies.length}` : `(${cookies.length})`}
+          </span>
         </div>
-        <div className="flex items-center gap-0.5">
-          <Tooltip title={t('common.actions.refresh')}><Button type="text" size="small" icon={<ReloadOutlined />} onClick={loadCookies} /></Tooltip>
-          <Tooltip title={t('common.actions.add')}><Button type="text" size="small" icon={<PlusOutlined />} onClick={handleAdd} /></Tooltip>
-          <Tooltip title={t('popup.cookie.tooltips.copyAll')}><Button type="text" size="small" icon={<CopyOutlined />} onClick={handleCopyAll} /></Tooltip>
-          <Tooltip title={t('popup.cookie.tooltips.exportJson')}><Button type="text" size="small" icon={<ExportOutlined />} onClick={handleExport} /></Tooltip>
-          <Tooltip title={t('popup.cookie.tooltips.importFromHeaders')}><Button type="text" size="small" icon={<ImportOutlined />} onClick={() => setImportModalOpen(true)} /></Tooltip>
-          <Tooltip title={t('popup.cookie.tooltips.importJsonFromClipboard')}><Button type="text" size="small" icon={<CodeOutlined />} onClick={handleImport} /></Tooltip>
+        <div className="flex items-center gap-0.5 shrink-0">
+          <Tooltip title={t('common.actions.refresh')}>
+            <Button type="text" size="small" icon={<ReloadOutlined />} onClick={() => void loadCookies()} />
+          </Tooltip>
+          <Tooltip title={t('common.actions.add')}>
+            <Button type="text" size="small" icon={<PlusOutlined />} onClick={() => setAdding((v) => !v)} />
+          </Tooltip>
+          <Tooltip title={t('popup.cookie.tooltips.copyAll')}>
+            <Button type="text" size="small" icon={<CopyOutlined />} onClick={handleCopyAll} />
+          </Tooltip>
+          <Tooltip title={t('popup.cookie.tooltips.import')}>
+            <Button
+              type="text"
+              size="small"
+              icon={<ImportOutlined />}
+              onClick={() => setImportModalOpen(true)}
+            />
+          </Tooltip>
+          <CookieExportPopover onExport={handleExport} disabled={cookies.length === 0} />
           <Popconfirm
-            title={t('popup.cookie.confirmDeleteAll')}
+            title={t('popup.cookie.confirmDeleteAllCount', { count: cookies.length })}
             onConfirm={handleDeleteAll}
             okText={t('common.actions.confirm')}
             cancelText={t('common.actions.cancel')}
           >
-            <Tooltip title={t('popup.cookie.tooltips.deleteAll')}><Button type="text" size="small" danger icon={<DeleteOutlined />} /></Tooltip>
+            <Tooltip title={t('popup.cookie.tooltips.deleteAll')}>
+              <Button type="text" size="small" danger icon={<DeleteOutlined />} />
+            </Tooltip>
           </Popconfirm>
         </div>
       </div>
@@ -155,25 +189,20 @@ export const CookiePanel: React.FC = () => {
         />
       </div>
 
-      {/* Cookie 列表 */}
+      {/* Cookie 列表（行内展开编辑） */}
       <div className="flex-1 min-h-0 overflow-y-auto">
         <CookieList
           cookies={filteredCookies}
           loading={loading}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
+          currentDomain={currentDomain}
+          adding={adding}
+          onAddSave={handleAddSave}
+          onAddCancel={() => setAdding(false)}
+          onSave={handleSave}
+          onDelete={(cookie) => void handleDelete(cookie)}
           onCopyValue={handleCopyValue}
         />
       </div>
-
-      {/* 编辑弹窗 */}
-      <CookieEditModal
-        open={editModalOpen}
-        cookie={editingCookie}
-        onSave={handleSave}
-        onCancel={() => setEditModalOpen(false)}
-        currentDomain={currentDomain}
-      />
 
       <CookieImportModal
         open={importModalOpen}
@@ -184,4 +213,3 @@ export const CookiePanel: React.FC = () => {
     </div>
   );
 };
-

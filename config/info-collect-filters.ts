@@ -15,11 +15,11 @@ import {
   SCAN_PATTERNS,
   VALUE_BLACKLIST,
 } from './info-collect-patterns';
-import type { ScanResults } from '@/types/info-collect';
+import type { InfoItemCategory } from '@/types/info-collect';
 
 /** 结果写入接口（由 content script 提供，内部做去重） */
 export interface ScanResultsWriter {
-  add(category: keyof ScanResults, value: string, source: string): boolean;
+  add(category: InfoItemCategory, value: string, source: string): boolean;
 }
 
 /** 正则表达式缓存（SnowEyes regexCache） */
@@ -325,6 +325,7 @@ export const SCAN_FILTERS: {
   cookie: typeof filterCookie;
   credentials: typeof filterCredentials;
   id_key: typeof filterIdKey;
+  windows_path: typeof filterWindowsPath;
 } = {
   api: filterApi,
   domain: filterDomain,
@@ -338,4 +339,5 @@ export const SCAN_FILTERS: {
   cookie: filterCookie,
   credentials: filterCredentials,
   id_key: filterIdKey,
+  windows_path: filterWindowsPath,
 };

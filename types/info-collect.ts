@@ -18,6 +18,14 @@ export interface FingerprintItem {
   source: string;
   /** 说明文字 */
   description: string;
+  /** 技术分类（如 前端框架 / Web 服务器），来自 StackPrism 规则 */
+  category?: string;
+  /** 子类型（如 CMS / 监控面板） */
+  kind?: string;
+  /** 置信度：高 / 中 / 低 */
+  confidence?: string;
+  /** 识别到的版本号 */
+  version?: string;
 }
 
 /**
@@ -62,6 +70,9 @@ export interface ScanResults {
   /** ./ 相对模块引用 */
   moduleFiles: InfoItem[];
 }
+
+/** 可用普通 InfoItem 写入的分类（fingers 由指纹模块单独写入） */
+export type InfoItemCategory = Exclude<keyof ScanResults, 'fingers'>;
 
 /** 各分类顺序（决定 popup 展示顺序） */
 export const SCAN_SECTION_KEYS: (keyof ScanResults)[] = [
@@ -117,6 +128,63 @@ export const SCAN_SECTION_GROUPS: Array<{
     sections: ['jsFiles', 'vueFiles', 'imageFiles', 'docFiles', 'moduleFiles'],
   },
 ];
+
+/** 归一化时用于校验单个普通条目 */
+function isInfoItem(value: unknown): value is InfoItem {
+  return Boolean(value && typeof value === 'object' && typeof (value as InfoItem).value === 'string');
+}
+
+/** 归一化时用于校验单条指纹 */
+function isFingerprintItem(value: unknown): value is FingerprintItem {
+  return Boolean(
+    value
+    && typeof value === 'object'
+    && typeof (value as FingerprintItem).name === 'string'
+    && typeof (value as FingerprintItem).type === 'string',
+  );
+}
+
+/**
+ * 把任意外部来源的扫描结果归一化为完整结构。
+ *
+ * Popup 的 results 来自 content script 的跨上下文消息：扩展更新后未重载的旧标签页、
+ * 其他标签页的广播、或结构异常的消息，都可能缺少新增的 fingers/routes 等字段。
+ * 若直接 setResults，渲染阶段访问 results.fingers.length / results[key].some() 会抛错，
+ * 在没有错误边界时表现为整窗白屏。此处补齐所有分类并过滤非法条目。
+ */
+export function normalizeScanResults(input: unknown): ScanResults {
+  const result = createEmptyScanResults();
+  if (!input || typeof input !== 'object') return result;
+
+  const raw = input as Record<string, unknown>;
+  const mutable = result as unknown as Record<string, unknown>;
+  for (const key of SCAN_SECTION_KEYS) {
+    const value = raw[key];
+    if (!Array.isArray(value)) continue;
+    if (key === 'fingers') {
+      mutable[key] = value.filter(isFingerprintItem).map((f) => {
+        const normalized: FingerprintItem = {
+          name: f.name,
+          type: f.type,
+          detail: typeof f.detail === 'string' ? f.detail : '',
+          source: typeof f.source === 'string' ? f.source : '',
+          description: typeof f.description === 'string' ? f.description : '',
+        };
+        if (typeof f.category === 'string') normalized.category = f.category;
+        if (typeof f.kind === 'string') normalized.kind = f.kind;
+        if (typeof f.confidence === 'string') normalized.confidence = f.confidence;
+        if (typeof f.version === 'string') normalized.version = f.version;
+        return normalized;
+      });
+    } else {
+      mutable[key] = value.filter(isInfoItem).map((item) => ({
+        value: item.value,
+        source: typeof item.source === 'string' ? item.source : '',
+      }));
+    }
+  }
+  return result;
+}
 
 /** content → popup 扫描更新消息 */
 export interface ScanUpdateMessage {
